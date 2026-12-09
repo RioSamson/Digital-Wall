@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() { return signedIn() && request.auth.token.get('admin', false) == true; }
+    match /Themes/{theme} {
+      allow read: if signedIn();
+      allow write: if admin();
+    }
+    match /Users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','email','role','CreatedOn','LastActivity'])
+        && request.resource.data.role == 'Drawer'
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.email == request.auth.token.email;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['LastActivity']);
+    }
+    match /Drawings/{drawing} {
+      allow read: if admin() || (signedIn() && (resource.data.owner_uid == request.auth.uid || resource.data.isReviewed == true));
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['owner_uid','created_at','original_drawing','enhanced_drawings','theme_id','displayArea','isReviewed'])
+        && request.resource.data.owner_uid == request.auth.uid
+        && request.resource.data.created_at == request.time
+        && request.resource.data.isReviewed == false
+        && request.resource.data.theme_id is path
+        && exists(request.resource.data.theme_id)
+        && request.resource.data.displayArea in ['top','center','bottom']
+        && request.resource.data.original_drawing == 'drawings/' + request.auth.uid + '/' + drawing + '/original.png'
+        && request.resource.data.enhanced_drawings is list && request.resource.data.enhanced_drawings.size() == 1
+        && request.resource.data.enhanced_drawings[0] in ['drawings/' + request.auth.uid + '/' + drawing + '/original.png', 'drawings/' + request.auth.uid + '/' + drawing + '/enhanced.png'];
+      allow update, delete: if admin();
+    }
+  }
+}

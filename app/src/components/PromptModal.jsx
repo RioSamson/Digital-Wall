@@ -19,6 +19,8 @@ import React, { useState } from "react";
  * @returns {JSX.Element} The PromptModal component
  */
 const PromptModal = ({
+  aiEnabled,
+  handleSaveOriginal,
   showTextInput,
   enhancedImage,
   inputText,
@@ -32,9 +34,13 @@ const PromptModal = ({
   const [isNextDisabled, setIsNextDisabled] = useState(false);
 
   // Handle the click event for the "Next" button
-  const handleNextClick = () => {
+  const handleNextClick = async () => {
     setIsNextDisabled(true); // Disable the button after click
-    handleNext(); // Call the next action handler
+    try {
+      await handleNext();
+    } finally {
+      setIsNextDisabled(false);
+    }
   };
 
   return (
@@ -124,7 +130,7 @@ const PromptModal = ({
                   cursor: "pointer",
                   fontSize: "24px",
                   color: "white",
-                  marginBottom: "25px"
+                  marginBottom: "25px",
                 }}
                 onClick={handleClose}
               >
@@ -144,7 +150,7 @@ const PromptModal = ({
                   fontWeight: 500,
                   color: "white",
                   margin: "10px",
-                  padding: "0px"
+                  padding: "0px",
                 }}
               >
                 Enter a prompt for AI to enhance your drawing:
@@ -164,6 +170,7 @@ const PromptModal = ({
               >
                 <input
                   type="text"
+                  maxLength={1000}
                   value={inputText}
                   placeholder="eg. an elephant with pink hat"
                   onChange={(e) => setInputText(e.target.value)}
@@ -177,9 +184,18 @@ const PromptModal = ({
                     height: "60px",
                   }}
                 />
+                {!aiEnabled && (
+                  <p>
+                    AI enhancement is unavailable. Save your original drawing to
+                    continue.
+                  </p>
+                )}
+                <button onClick={handleSaveOriginal} disabled={isUploading}>
+                  Save original drawing
+                </button>
                 <button
                   onClick={handleTextSubmit}
-                  disabled={isUploading}
+                  disabled={isUploading || !aiEnabled}
                   style={{
                     width: "55%",
                     padding: "15px",

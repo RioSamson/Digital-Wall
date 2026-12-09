@@ -3,14 +3,26 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "echo 'No start script specified at the root'",
-    "start:app": "npm start --prefix app",
-    "start:backend": "npm start --prefix backend"
+    "start": "npm start --prefix app",
+    "start:backend": "node backend/server.mjs",
+    "emulators": "firebase emulators:start --project demo-digital-wall",
+    "seed:local": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8081 node scripts/seed-local.mjs",
+    "local": "node scripts/start-local.mjs",
+    "test": "node --test app/tests/security.test.mjs"
   },
   "dependencies": {
-    "firebase": "^10.12.4",
-    "react-firebase-hooks": "^5.1.1",
-    "react-router-dom": "^6.23.1",
-    "roughjs": "^4.6.6"
+    "firebase-admin": "^14.6.0"
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.38.1"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "overrides": {
+    "tar": "^8.1.5",
+    "glob": "^15.0.3",
+    "uuid": "^11.1.1",
+    "@opentelemetry/core": "^3.1.2"
   }
 }

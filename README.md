@@ -1,41 +1,23 @@
-# Digital-Wall
-Digital Art wall  - CDM BCCH
+# Digital Art Wall
 
-## Developers:
-### 1) Rio Samson
-- LinkedIn: https://ca.linkedin.com/in/riosamson
-### 2) Sadaf Ahmadi
-- LinkedIn: https://www.linkedin.com/in/sadaf-ahmadi-19980321
+Use Node.js 24 LTS and Java 21 or later. Install dependencies from the repository root, `app`, and `backend` using `npm ci` in each directory.
 
-## Start main application:
-- git clone
-- cd into ```Digital-Wall``` file
-- cd into ```app``` file
-- ```npm install```
-- ```npm start``` in the app folder
-   - This will run the main app
-   - Put this in the browser ```http://localhost:3000```
-   - Use your wifi IP address for opening it on the phone (dont forget to add the port number 3000)
+## Local development
 
-Start main application:
-- cd into ```Digital-Wall``` file
-- cd into ```backend``` file
-- ```npm install```
-- ```npm start```
-   - This will run the backend server
+Run `npm run local` from the repository root and open http://127.0.0.1:3001. This starts the web app, API, and isolated Firebase Auth, Firestore, and Storage emulators. It seeds a synthetic Forest theme and disables AI enhancement. Guest sessions and test accounts use only the local emulators; verification messages are available in the emulator output. No real email is sent.
 
-Start the baseten server:
-- go to the baseten website where your model is, and activate the server 
+Drawings can be saved without AI. New drawings are private and pending review. Only approved drawings appear on the shared display. Test accounts, drawings, and uploads persist under the ignored `.local/emulators` directory when services shut down normally. The emulator UI is at http://127.0.0.1:4000. Never use real personal data or passwords in local testing.
 
+Run `npm test` while local services are running to test API authentication, validation, ownership, storage, and moderation. Run `npm run build --prefix app` for a production build. Source components use `.jsx` extensions.
 
-## Before You start 
-### 1) Upload your own AI model to baseten
-  - This is so that the backend can actually call an AI when you submit your drawing
-  - A detailed explanation on how to deploy your model is given in the tech documentation, section "Baseten"
-- Once you upload your baseten AI model, you have to update the endpoint links in the backend folder, file "Server.js"
-  - Here, update the fields such as url, headers, Api key, and all the fields needed to satisfy your AI model
-  - If you dont want to change too much to get started and want to use the same Models that I used, I have given the "baseten" folder that I deployed. This way you will just have to update the endpoint link and key and not the fields of the model.
-### 2) Create Your Firebase database and Firebase storage
-- Once you have made these, you need to update the links in the main app to point to this new database location
-- In firebase.js, you need to put in your credentials and replace the current one
+## Production
 
+Configure `app/.env.example` values with your Firebase project's public web configuration and set `VITE_USE_EMULATORS=false` before building. Firebase web configuration identifies the project; access is enforced by Firebase security rules. Enable anonymous authentication for Guest access and email/password authentication for accounts. The local emulator configuration must never be used on a public host.
+
+Deploy `firestore.rules`, `firestore.indexes.json`, and `storage.rules` to the intended Firebase project after reviewing the policy and migrating existing records. Profiles are keyed by Firebase UID. Drawing records use `owner_uid` and authenticated storage paths `drawings/{uid}/{drawingId}/{original|enhanced}.png`, rather than email addresses or public download-token URLs. Existing data needs a trusted migration before using these rules. Moderation requires a server-issued `admin` custom claim; a profile's `role` field grants no privileges. Never make a storage bucket public.
+
+Set the backend environment using `backend/.env.example`. Use workload identity or Application Default Credentials for Firebase Admin and set `GOOGLE_CLOUD_PROJECT`. Do not set emulator environment variables in production. Build the frontend and run `npm run start:backend` to serve it with SPA route fallback and security headers. Deploy behind HTTPS, keep the backend private to its trusted ingress, and set `APP_ORIGIN` to the exact site origin. Rate limits are per server process; use a shared limiter before scaling horizontally.
+
+AI enhancement is disabled by default. To enable it, set `AI_ENABLED=true`, an HTTPS `BASETEN_API_URL` on a Baseten host, and a server-only `BASETEN_API_KEY`. GPU model deployment is maintained separately from this repository. Deploy the patched model separately. Store provider credentials outside Git and revoke any previously exposed credentials before enabling inference.
+
+Do not commit environment files, emulator exports, installed dependencies, logs, or generated builds.

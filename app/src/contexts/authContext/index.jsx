@@ -1,45 +1,45 @@
-import React,{ useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { auth } from "../../firebase/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 
 const AuthContext = React.createContext();
 
-export function useAuth(){
-    return useContext(AuthContext);
+export function useAuth() {
+  return useContext(AuthContext);
 }
 
-export  function AuthProvider ({ children }){
-    const [currentUser, setCurrentUser]  = useState(null);
-    const [userLoggedIn, setUserLoggedIn]  = useState(false);
-    const [loading, setLoading]  = useState(true);
-    // const [isEmailUser, setIsEmailUser] = useState(false);
+export function AuthProvider({ children }) {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [userLoggedIn, setUserLoggedIn] = useState(false);
+  const [loading, setLoading] = useState(true);
+  // const [isEmailUser, setIsEmailUser] = useState(false);
 
-    useEffect(()=>{
-        const unsubscribe = onAuthStateChanged(auth ,initializeUser);
-        return unsubscribe;
-    },[])
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, initializeUser);
+    return unsubscribe;
+  }, []);
 
-    async function initializeUser(user){
-        if (user){
-            setCurrentUser({ ...user });
-            setUserLoggedIn(true);
-        } else {
-            setCurrentUser(null);
-            setUserLoggedIn(false);
-        }
-        setLoading(false);
+  async function initializeUser(user) {
+    if (user) {
+      setCurrentUser(user);
+      setUserLoggedIn(!user.isAnonymous);
+    } else {
+      setCurrentUser(null);
+      setUserLoggedIn(false);
     }
+    setLoading(false);
+  }
 
-    const value = {
-        currentUser,
-        userLoggedIn,
-        loading,
-        setCurrentUser
-    }
+  const value = {
+    currentUser,
+    userLoggedIn,
+    loading,
+    setCurrentUser,
+  };
 
-    return(
-        <AuthContext.Provider value={value}>
-            {!loading && children}
-        </AuthContext.Provider>
-    );
+  return (
+    <AuthContext.Provider value={value}>
+      {!loading && children}
+    </AuthContext.Provider>
+  );
 }
