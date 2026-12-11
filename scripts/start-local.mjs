@@ -24,8 +24,10 @@ while (true) {
   } catch { if (Date.now() > deadline) { stop(); throw new Error("Local Firebase startup timed out"); } await new Promise(resolve => setTimeout(resolve, 500)); }
 }
 await new Promise((resolve, reject) => {
-  const seed = run(process.execPath, ["scripts/seed-local.mjs"], { FIRESTORE_EMULATOR_HOST: "127.0.0.1:8081" });
+  const seed = run(process.execPath, ["scripts/seed-local.mjs"], { FIRESTORE_EMULATOR_HOST: "127.0.0.1:8081", FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:9099" });
   seed.on("exit", code => code === 0 ? resolve() : reject(new Error("Local seed failed")));
 });
 run(process.execPath, ["server.mjs"], { FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:9099", GOOGLE_CLOUD_PROJECT: "demo-digital-wall", AI_ENABLED: "false", APP_ORIGIN: "http://127.0.0.1:3001" }, path.join(root, "backend"));
 run(process.execPath, ["node_modules/vite/bin/vite.js"], { VITE_USE_EMULATORS: "true" }, path.join(root, "app"));
+
+run(process.execPath, ["node_modules/vite/bin/vite.js"], { VITE_USE_EMULATORS: "true" }, path.join(root, "admin"));

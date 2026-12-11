@@ -6,7 +6,7 @@
     "start": "npm start --prefix app",
     "start:backend": "node backend/server.mjs",
     "emulators": "firebase emulators:start --project demo-digital-wall",
-    "seed:local": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8081 node scripts/seed-local.mjs",
+    "seed:local": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8081 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 node scripts/seed-local.mjs",
     "local": "node scripts/start-local.mjs",
     "test": "node --test app/tests/security.test.mjs"
   },
