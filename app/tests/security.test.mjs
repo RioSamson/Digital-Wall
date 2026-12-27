@@ -301,6 +301,29 @@ await test("isolated auth, database, storage and API protections", async (t) => 
         await new Promise((resolve) => server.close(resolve));
       }
     });
+    await t.test("administrator capabilities exclude stored credentials and normal-user escalation", async () => {
+      const require = createRequire(new URL("../../package.json", import.meta.url));
+      process.env.FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099";
+      process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8081";
+      const adminApp = require("firebase-admin/app").initializeApp({ projectId: "demo-digital-wall" }, "admin-policy-" + Date.now());
+      const viewer = client("administrator-" + Date.now());
+      await signInAnonymously(viewer.auth);
+      await require("firebase-admin/auth").getAuth(adminApp).setCustomUserClaims(viewer.auth.currentUser.uid, { admin: true });
+      await viewer.auth.currentUser.getIdToken(true);
+      const modelId = "policy-" + crypto.randomUUID();
+      const metadata = { name: "Local model", url: "https://model.api.baseten.co/predict", credentialRef: "BASETEN_API_KEY" };
+      try {
+        await getDocs(collection(viewer.db, "Users"));
+        await setDoc(doc(viewer.db, "AIModels", modelId), metadata);
+        await assert.rejects(setDoc(doc(a.db, "AIModels", modelId + "-unauthorized"), metadata));
+        await assert.rejects(updateDoc(doc(viewer.db, "AIModels", modelId), { apiKey: "synthetic-test-value" }));
+        await assert.rejects(updateDoc(doc(viewer.db, "AIModels", modelId), { url: "http://127.0.0.1/private" }));
+        await assert.rejects(getDocs(collection(a.db, "Users")));
+      } finally {
+        await require("firebase-admin/firestore").getFirestore(adminApp).doc("AIModels/" + modelId).delete();
+        await require("firebase-admin/app").deleteApp(adminApp);
+      }
+    });
   } finally {
     await Promise.all(
       clients.map(async (c) => {

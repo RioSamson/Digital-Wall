@@ -14,7 +14,7 @@ export const app = express();
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: { directives: {
   defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"],
-  imgSrc: ["'self'", "blob:", "data:", "https://firebasestorage.googleapis.com"],
+  imgSrc: ["'self'", "blob:", "data:", "https://firebasestorage.googleapis.com", ...(process.env.FIREBASE_AUTH_EMULATOR_HOST ? ["http://127.0.0.1:9199"] : [])],
   connectSrc: ["'self'", "https://*.googleapis.com", "https://*.firebaseio.com", "wss://*.firebaseio.com", ...(process.env.FIREBASE_AUTH_EMULATOR_HOST ? ["http://127.0.0.1:9099", "http://127.0.0.1:8081", "http://127.0.0.1:9199", "ws://127.0.0.1:8081"] : [])],
   frameAncestors: ["'none'"], objectSrc: ["'none'"], upgradeInsecureRequests: null,
 } }, crossOriginEmbedderPolicy: false }));
