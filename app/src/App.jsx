@@ -29,8 +29,11 @@ const App = () => {
     setBusy(true);
     setError("");
     try {
-      if (auth.currentUser && !auth.currentUser.isAnonymous)
-        await signOut(auth);
+      if (auth.currentUser && !auth.currentUser.isAnonymous) await signOut(auth);
+      if (auth.currentUser) {
+        try { await auth.currentUser.getIdToken(true); }
+        catch { await signOut(auth); }
+      }
       if (!auth.currentUser) await signInAnonymously(auth);
       navigate("/SceneSelect", { state: { mode: "drawing" } });
     } catch {
